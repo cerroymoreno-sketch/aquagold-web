@@ -1,0 +1,25 @@
+name: generar-paginas-seo
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/paginas.yml", "_tools/generar.py"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generar paginas
+        run: python3 _tools/generar.py
+      - name: Guardar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "AQUAGOLD web"
+          git config user.email "info@aquagold.es"
+          git add -A
+          git commit -m "Paginas SEO: ciudades, dureza por municipio y mejor descalcificador 2027" || exit 0
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds
